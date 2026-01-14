@@ -1427,6 +1427,13 @@ class sqlsrv_native_moodle_database extends moodle_database {
             $collation = str_replace('_AS', '_AI', $collation);
         }
 
+        // Check for problematic CS_AI combination with SQL Server legacy collations
+        if (strpos($collation, 'SQL_Latin1_General_CP1_CS_AI') !== false) {
+            // Fallback: Use case-sensitive, accent-sensitive instead
+            $collation = str_replace('_CS_AI', '_CS_AS', $collation);
+            debugging('Collation CS_AI not available for SQL_Latin1_General_CP1, falling back to CS_AS');
+        }
+
         return "$fieldname COLLATE $collation $LIKE $param ESCAPE '$escapechar'";
     }
 
